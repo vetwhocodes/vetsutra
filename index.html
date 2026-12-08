@@ -4,103 +4,146 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VetDose Calculator</title>
+<meta name="theme-color" content="#123b38">
+<meta name="description" content="VetSutra is an open-source veterinary dosage calculation tool.">
+<title>VetSutra | Veterinary Knowledge Simplified</title>
+
 <style>
 :root {
-  --navy:#142d40;
-  --teal:#168b82;
-  --bg:#f3f7f8;
-  --muted:#647783;
+  --green:#176b60;
+  --dark:#123b38;
+  --light:#eaf5f2;
+  --bg:#f5f8f7;
+  --muted:#71817e;
 }
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 body {
   margin:0;
   font-family:Arial,sans-serif;
   background:var(--bg);
-  color:var(--navy);
+  color:#203b37;
 }
 header {
-  background:var(--navy);
+  background:var(--dark);
   color:white;
   padding:25px 20px;
 }
-header h1 { margin:0 0 7px; font-size:27px; }
-header p { margin:0; color:#c5d7df; font-size:14px; }
-main { max-width:650px; margin:25px auto; padding:0 16px; }
+.header-inner {
+  max-width:760px;
+  margin:auto;
+}
+.logo {
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:.3px;
+}
+.logo span {color:#74c6b4}
+.tagline {
+  color:#c1d9d3;
+  font-size:13px;
+  margin-top:7px;
+}
+main {
+  max-width:680px;
+  margin:28px auto;
+  padding:0 16px;
+}
+.intro {margin-bottom:22px}
+.intro h2 {font-size:23px;margin:0 0 8px}
+.intro p {color:var(--muted);font-size:14px;line-height:1.5;margin:0}
 .card {
   background:white;
   padding:23px;
-  border-radius:16px;
-  box-shadow:0 4px 20px #142d4010;
-  margin-bottom:17px;
+  border-radius:15px;
+  margin-bottom:18px;
+  box-shadow:0 4px 18px #173d3510;
 }
-h2 { font-size:19px; margin:0 0 20px; }
+h3 {font-size:17px;margin:0 0 17px}
 label {
   display:block;
-  font-size:14px;
+  font-size:13px;
   font-weight:bold;
   margin:15px 0 7px;
 }
 input,select {
   width:100%;
   padding:13px;
-  border:1px solid #d5e0e4;
+  border:1px solid #dce7e3;
   border-radius:9px;
-  font-size:16px;
   background:white;
+  font-size:15px;
+  color:#203b37;
+}
+input:focus,select:focus {
+  outline:2px solid #a3d7c9;
+  border-color:var(--green);
 }
 button {
   width:100%;
-  border:0;
   padding:15px;
-  border-radius:10px;
-  background:var(--teal);
+  border:0;
+  border-radius:9px;
+  margin-top:20px;
+  background:var(--green);
   color:white;
-  font-size:16px;
+  font-size:15px;
   font-weight:bold;
-  margin-top:22px;
   cursor:pointer;
 }
 .result {
   display:none;
-  background:#eaf7f5;
+  background:var(--light);
   padding:18px;
-  border-radius:12px;
+  border-radius:11px;
   margin-top:20px;
 }
-.result strong { font-size:25px; color:var(--teal); }
-.result p { margin:9px 0; }
-.error { color:#b42318; font-size:14px; margin-top:12px; }
-.note {
-  background:#fff7e8;
-  padding:15px;
-  border-radius:10px;
-  color:#76551d;
+.result p {font-size:14px;margin:9px 0}
+.result strong {
+  display:block;
+  font-size:24px;
+  color:var(--green);
+  margin:5px 0 15px;
+}
+.notice {
+  background:#fff7e9;
+  border:1px solid #f1dfbb;
+  padding:16px;
+  border-radius:11px;
+  color:#72531f;
   font-size:13px;
-  line-height:1.6;
+  line-height:1.65;
 }
 footer {
   text-align:center;
+  padding:25px 15px;
   color:var(--muted);
-  padding:25px;
   font-size:12px;
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <h1>🐾 VetDose Calculator</h1>
-  <p>A veterinary medication calculation assistant</p>
+  <div class="header-inner">
+    <div class="logo">🐾 Vet<span>Sutra</span></div>
+    <div class="tagline">Veterinary Knowledge. Simplified.</div>
+  </div>
 </header>
 
 <main>
-  <section class="card">
-    <h2>Patient Information</h2>
 
-    <label for="animal">Animal species</label>
+  <section class="intro">
+    <h2>Veterinary Dose Calculator</h2>
+    <p>A simple tool for weight-based veterinary medication calculations.</p>
+  </section>
+
+  <section class="card">
+    <h3>01 · Patient Information</h3>
+
+    <label for="animal">Select species</label>
     <select id="animal">
-      <option value="">Select species</option>
+      <option value="">Choose animal</option>
       <option>Dog</option>
       <option>Cat</option>
       <option>Cattle</option>
@@ -108,54 +151,60 @@ footer {
       <option>Horse</option>
       <option>Goat</option>
       <option>Sheep</option>
+      <option>Pig</option>
       <option>Other</option>
     </select>
 
     <label for="weight">Body weight (kg)</label>
     <input id="weight" type="number" min="0.001"
-      step="any" placeholder="e.g. 12.5">
+      step="any" placeholder="Enter body weight">
   </section>
 
   <section class="card">
-    <h2>Medication Details</h2>
+    <h3>02 · Medication Information</h3>
 
     <label for="dose">Prescribed dose (mg/kg)</label>
     <input id="dose" type="number" min="0"
-      step="any" placeholder="Enter veterinarian-prescribed dose">
+      step="any" placeholder="Enter verified dose">
 
-    <label for="concentration">Medicine concentration (mg/mL)</label>
+    <label for="concentration">Concentration (mg/mL)</label>
     <input id="concentration" type="number" min="0"
-      step="any" placeholder="e.g. 50">
+      step="any" placeholder="Enter medicine concentration">
 
     <button onclick="calculate()">Calculate Dose</button>
 
-    <div id="error" class="error" role="alert"></div>
+    <div id="error" role="alert"
+      style="color:#b42318;font-size:13px;margin-top:12px"></div>
 
-    <div id="result" class="result" aria-live="polite">
-      <h2>Calculation Result</h2>
-      <p>Total medication required:</p>
+    <div class="result" id="result" aria-live="polite">
+      <h3>Calculation Result</h3>
+
+      <p>Total medication required</p>
       <strong id="total"></strong>
-      <p>Liquid volume required:</p>
+
+      <p>Calculated liquid volume</p>
       <strong id="volume"></strong>
+
       <p id="patient"></p>
       <p id="formula"></p>
     </div>
   </section>
 
-  <section class="note">
-    <b>⚠️ Clinical safety notice</b><br>
-    This tool performs mathematical calculations only.
-    It does not recommend medications or doses.
-    Always verify the prescribed dose, species,
-    indication, route, formulation, maximum dose and
-    contraindications using an authoritative veterinary
-    reference. Confirm the result with a qualified
-    veterinarian before administration.
+  <section class="notice">
+    <b>⚠ Clinical Safety Notice</b><br>
+    VetSutra currently performs mathematical calculations
+    using a dose entered by the user. It does not prescribe
+    medicines or recommend dosage. Always verify species,
+    indication, route, formulation, frequency, contraindications
+    and maximum dose against an authoritative veterinary
+    reference and consult a qualified veterinarian.
   </section>
+
 </main>
 
 <footer>
-  VetDose Calculator · Open-source project · Version 1.0
+  VetSutra · Open-source Veterinary Project<br>
+  Built to simplify veterinary learning and calculations.
 </footer>
 
 <script>
@@ -172,13 +221,12 @@ function calculate() {
   error.textContent = "";
   result.style.display = "none";
 
-  if (!animal || !weight || !dose || !concentration ||
-      weight <= 0 || dose <= 0 || concentration <= 0 ||
-      !Number.isFinite(weight) ||
+  if (!animal || !Number.isFinite(weight) ||
       !Number.isFinite(dose) ||
-      !Number.isFinite(concentration)) {
+      !Number.isFinite(concentration) ||
+      weight <= 0 || dose <= 0 || concentration <= 0) {
     error.textContent =
-      "Please enter a species and valid positive numbers in all fields.";
+      "Please select an animal and enter valid positive values.";
     return;
   }
 
