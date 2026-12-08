@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123b38">
-<meta name="description" content="VetSutra is an open-source veterinary dosage calculation tool.">
+<meta name="description" content="VetSutra - Veterinary knowledge and dosage calculator.">
 <title>VetSutra | Veterinary Knowledge Simplified</title>
 
 <style>
@@ -28,14 +28,13 @@ header {
   color:white;
   padding:25px 20px;
 }
-.header-inner {
+.header-inner, main {
   max-width:760px;
   margin:auto;
 }
 .logo {
   font-size:25px;
   font-weight:800;
-  letter-spacing:.3px;
 }
 .logo span {color:#74c6b4}
 .tagline {
@@ -44,21 +43,25 @@ header {
   margin-top:7px;
 }
 main {
-  max-width:680px;
   margin:28px auto;
   padding:0 16px;
 }
 .intro {margin-bottom:22px}
 .intro h2 {font-size:23px;margin:0 0 8px}
-.intro p {color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+.intro p {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+  margin:0;
+}
 .card {
   background:white;
-  padding:23px;
+  padding:22px;
   border-radius:15px;
   margin-bottom:18px;
   box-shadow:0 4px 18px #173d3510;
 }
-h3 {font-size:17px;margin:0 0 17px}
+h3 {font-size:17px;margin:0 0 16px}
 label {
   display:block;
   font-size:13px;
@@ -80,15 +83,76 @@ input:focus,select:focus {
 }
 button {
   width:100%;
-  padding:15px;
+  padding:14px;
   border:0;
   border-radius:9px;
-  margin-top:20px;
+  margin-top:17px;
   background:var(--green);
   color:white;
   font-size:15px;
   font-weight:bold;
   cursor:pointer;
+}
+button:active {opacity:.85}
+.search-wrap {position:relative}
+.suggestions {
+  display:none;
+  position:absolute;
+  top:100%;
+  left:0;
+  right:0;
+  z-index:10;
+  background:white;
+  border:1px solid #dce7e3;
+  border-radius:10px;
+  box-shadow:0 8px 20px #173d3518;
+  max-height:260px;
+  overflow-y:auto;
+}
+.suggestion {
+  padding:13px;
+  border-bottom:1px solid #edf1ef;
+  cursor:pointer;
+}
+.suggestion:last-child {border-bottom:0}
+.suggestion:active {background:var(--light)}
+.suggestion strong {
+  display:block;
+  font-size:14px;
+}
+.suggestion small {
+  color:var(--muted);
+  font-size:12px;
+}
+.library-meta {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:10px;
+}
+.drug-detail {
+  display:none;
+  background:var(--light);
+  border-radius:11px;
+  padding:17px;
+  margin-top:17px;
+}
+.drug-detail h4 {
+  margin:0 0 8px;
+  font-size:18px;
+}
+.drug-detail p {
+  font-size:13px;
+  line-height:1.6;
+  margin:7px 0;
+}
+.status {
+  display:inline-block;
+  background:#fff1d8;
+  color:#805619;
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:11px;
+  margin-top:8px;
 }
 .result {
   display:none;
@@ -113,6 +177,11 @@ button {
   font-size:13px;
   line-height:1.65;
 }
+.error {
+  color:#b42318;
+  font-size:13px;
+  margin-top:12px;
+}
 footer {
   text-align:center;
   padding:25px 15px;
@@ -123,7 +192,6 @@ footer {
 </head>
 
 <body>
-
 <header>
   <div class="header-inner">
     <div class="logo">🐾 Vet<span>Sutra</span></div>
@@ -132,14 +200,48 @@ footer {
 </header>
 
 <main>
-
   <section class="intro">
-    <h2>Veterinary Dose Calculator</h2>
-    <p>A simple tool for weight-based veterinary medication calculations.</p>
+    <h2>Veterinary Drug Library</h2>
+    <p>Search veterinary medicines or explore drugs by category.</p>
   </section>
 
   <section class="card">
-    <h3>01 · Patient Information</h3>
+    <h3>01 · Explore Medicines</h3>
+
+    <label for="drugSearch">Search by drug name</label>
+    <div class="search-wrap">
+      <input id="drugSearch" type="search"
+        placeholder="Start typing a drug name..."
+        autocomplete="off">
+      <div id="suggestions" class="suggestions"></div>
+    </div>
+
+    <label for="categoryFilter">Browse by category</label>
+    <select id="categoryFilter">
+      <option value="">All categories</option>
+    </select>
+
+    <div id="libraryCount" class="library-meta">
+      Loading drug library...
+    </div>
+
+    <div id="drugDetail" class="drug-detail">
+      <h4 id="detailName"></h4>
+      <p><b>Category:</b> <span id="detailCategory"></span></p>
+      <p>Clinical information for this medicine has not yet been verified and published.</p>
+      <span class="status">Clinical details pending verification</span>
+    </div>
+
+    <div id="libraryError" class="error" role="alert"></div>
+  </section>
+
+  <section class="intro">
+    <h2>Veterinary Dose Calculator</h2>
+    <p>Calculate medication quantities using a dose verified by the user.</p>
+  </section>
+
+  <section class="card">
+    <h3>02 · Patient Information</h3>
 
     <label for="animal">Select species</label>
     <select id="animal">
@@ -161,7 +263,7 @@ footer {
   </section>
 
   <section class="card">
-    <h3>02 · Medication Information</h3>
+    <h3>03 · Medication Information</h3>
 
     <label for="dose">Prescribed dose (mg/kg)</label>
     <input id="dose" type="number" min="0"
@@ -173,18 +275,14 @@ footer {
 
     <button onclick="calculate()">Calculate Dose</button>
 
-    <div id="error" role="alert"
-      style="color:#b42318;font-size:13px;margin-top:12px"></div>
+    <div id="calcError" class="error" role="alert"></div>
 
     <div class="result" id="result" aria-live="polite">
       <h3>Calculation Result</h3>
-
       <p>Total medication required</p>
       <strong id="total"></strong>
-
       <p>Calculated liquid volume</p>
       <strong id="volume"></strong>
-
       <p id="patient"></p>
       <p id="formula"></p>
     </div>
@@ -192,14 +290,14 @@ footer {
 
   <section class="notice">
     <b>⚠ Clinical Safety Notice</b><br>
-    VetSutra currently performs mathematical calculations
-    using a dose entered by the user. It does not prescribe
-    medicines or recommend dosage. Always verify species,
-    indication, route, formulation, frequency, contraindications
-    and maximum dose against an authoritative veterinary
-    reference and consult a qualified veterinarian.
+    VetSutra currently provides a drug-name catalogue and
+    mathematical calculations using doses entered by the user.
+    It does not prescribe medicines or recommend dosages.
+    Always verify species, indication, route, formulation,
+    frequency, contraindications, maximum dose and withdrawal
+    periods against authoritative veterinary references.
+    Consult a qualified veterinarian before treatment.
   </section>
-
 </main>
 
 <footer>
@@ -208,6 +306,128 @@ footer {
 </footer>
 
 <script>
+let drugs = [];
+
+const searchInput = document.getElementById("drugSearch");
+const suggestionsBox = document.getElementById("suggestions");
+const categoryFilter = document.getElementById("categoryFilter");
+const detailBox = document.getElementById("drugDetail");
+
+async function loadDrugLibrary() {
+  const count = document.getElementById("libraryCount");
+  const error = document.getElementById("libraryError");
+
+  try {
+    const response = await fetch("./drugs.json");
+
+    if (!response.ok) {
+      throw new Error("Could not load drugs.json");
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.drugs)) {
+      throw new Error("Drug database format is invalid");
+    }
+
+    drugs = data.drugs;
+
+    const categories = [...new Set(
+      drugs.map(drug => drug.category).filter(Boolean)
+    )].sort();
+
+    categories.forEach(category => {
+      const option = document.createElement("option");
+      option.value = category;
+      option.textContent = category;
+      categoryFilter.appendChild(option);
+    });
+
+    count.textContent = drugs.length + " medicines available in catalogue";
+  } catch (err) {
+    error.textContent =
+      "Drug library could not load. Please check the database file.";
+    count.textContent = "Library unavailable";
+  }
+}
+
+function showSuggestions() {
+  const query = searchInput.value.trim().toLowerCase();
+  const category = categoryFilter.value;
+
+  suggestionsBox.innerHTML = "";
+
+  if (!query && !category) {
+    suggestionsBox.style.display = "none";
+    return;
+  }
+
+  const matches = drugs.filter(drug => {
+    const nameMatch = !query ||
+      drug.name.toLowerCase().includes(query);
+
+    const categoryMatch = !category ||
+      drug.category === category;
+
+    return nameMatch && categoryMatch;
+  }).slice(0, 30);
+
+  if (!matches.length) {
+    suggestionsBox.innerHTML =
+      '<div class="suggestion"><small>No matching medicines found.</small></div>';
+  } else {
+    matches.forEach(drug => {
+      const item = document.createElement("div");
+      item.className = "suggestion";
+
+      const name = document.createElement("strong");
+      name.textContent = drug.name;
+
+      const categoryText = document.createElement("small");
+      categoryText.textContent = drug.category;
+
+      item.appendChild(name);
+      item.appendChild(categoryText);
+
+      item.addEventListener("click", () => {
+        selectDrug(drug);
+      });
+
+      suggestionsBox.appendChild(item);
+    });
+  }
+
+  suggestionsBox.style.display = "block";
+}
+
+function selectDrug(drug) {
+  searchInput.value = drug.name;
+  categoryFilter.value = drug.category || "";
+
+  document.getElementById("detailName").textContent = drug.name;
+  document.getElementById("detailCategory").textContent =
+    drug.category || "Uncategorised";
+
+  detailBox.style.display = "block";
+  suggestionsBox.style.display = "none";
+}
+
+searchInput.addEventListener("input", () => {
+  detailBox.style.display = "none";
+  showSuggestions();
+});
+
+categoryFilter.addEventListener("change", () => {
+  detailBox.style.display = "none";
+  showSuggestions();
+});
+
+document.addEventListener("click", event => {
+  if (!event.target.closest(".search-wrap")) {
+    suggestionsBox.style.display = "none";
+  }
+});
+
 function calculate() {
   const animal = document.getElementById("animal").value;
   const weight = Number(document.getElementById("weight").value);
@@ -215,7 +435,7 @@ function calculate() {
   const concentration =
     Number(document.getElementById("concentration").value);
 
-  const error = document.getElementById("error");
+  const error = document.getElementById("calcError");
   const result = document.getElementById("result");
 
   error.textContent = "";
@@ -248,7 +468,8 @@ function calculate() {
 
   result.style.display = "block";
 }
-</script>
 
+loadDrugLibrary();
+</script>
 </body>
 </html>
